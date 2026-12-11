@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../js/theme-init.js"></script>
+  <title>Destinations · KYR Web Tourism Admin</title>
+  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../vendor/leaflet/leaflet.css" rel="stylesheet">
+  <link href="../css/fonts.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body class="admin-body auth-pending" data-no-theme-fab>
+<div class="ad-shell">
+  <aside class="ad-side" id="adSide" aria-label="Admin navigation"></aside>
+  <div class="ad-scrim" id="adScrim"></div>
+  <div class="ad-main">
+    <header class="ad-top" id="adTop"></header>
+    <main class="ad-content" id="main">
+      <div class="ad-page-head">
+        <div>
+          <h1>Destinations</h1>
+          <p>Add, edit and remove the places shown on the public website. Changes, including photos, appear for every visitor right away.</p>
+        </div>
+        <div class="ad-actions-top"><button type="button" class="btn btn-ad" id="addBtn"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Add destination</button></div>
+      </div>
+
+      <!-- Search + category filter -->
+      <div class="ad-card ad-toolbar">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-lg-4">
+            <div class="ad-search"><i class="bi bi-search" aria-hidden="true"></i>
+              <input type="search" class="form-control" id="searchBox" placeholder="Search by name or town" aria-label="Search destinations by name or town" autocomplete="off"></div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <select class="form-select" id="catFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+          </div>
+          <div class="col-6 col-lg-3">
+            <select class="form-select" id="qualityFilter" aria-label="Filter by data check">
+              <option value="">All destinations</option>
+              <option value="no-photo">Missing a photo</option>
+              <option value="has-photo">Has a photo</option>
+              <option value="no-coords">Missing coordinates</option>
+              <option value="no-category">No valid category</option>
+              <option value="incomplete">Missing required details</option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-auto"><button type="button" class="btn btn-outline-secondary w-100" id="clearBtn">Clear</button></div>
+          <div class="col-12 col-lg text-lg-end small text-secondary" id="countNote" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div id="listError" class="alert alert-danger d-none" role="alert"></div>
+
+      <div class="ad-card"><div class="table-responsive">
+        <table class="table ad-table ad-table-stack align-middle">
+          <thead><tr><th scope="col">Destination</th><th scope="col">Location</th><th scope="col">Categories</th><th scope="col">Entrance fee</th><th scope="col" class="d-none d-xl-table-cell">Updated</th><th scope="col" class="text-md-end">Actions</th></tr></thead>
+          <tbody id="rows">
+            <tr><td colspan="6"><div class="d-flex align-items-center gap-3"><span class="ad-skel thumb"></span><span class="ad-skel" style="width:30%"></span></div></td></tr>
+            <tr><td colspan="6"><div class="d-flex align-items-center gap-3"><span class="ad-skel thumb"></span><span class="ad-skel" style="width:24%"></span></div></td></tr>
+            <tr><td colspan="6"><div class="d-flex align-items-center gap-3"><span class="ad-skel thumb"></span><span class="ad-skel" style="width:34%"></span></div></td></tr>
+          </tbody>
+        </table>
+      </div></div>
+    </main>
+  </div>
+</div>
+
+<!-- View -->
+<div class="modal fade" id="viewModal" tabindex="-1" aria-labelledby="viewTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><div><h2 class="modal-title" id="viewTitle">Destination</h2><p class="modal-desc">Everything saved for this destination.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body" id="viewBody"></div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button><button type="button" class="btn btn-ad" id="viewEditBtn"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button></div>
+  </div></div>
+</div>
+
+<!-- Add / Edit -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <form id="destForm" novalidate>
+      <div class="modal-header"><div><h2 class="modal-title" id="formTitle">Add destination</h2><p class="modal-desc" id="formDesc">Fields marked with * are required.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div id="formError" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- The destination fields come from js/dest-form.js: the same definition the public Business Destination Request form uses. -->
+        <div id="destFields"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-ad" id="saveBtn">Save destination</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+
+<!-- Delete confirmation -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-body p-4">
+      <div class="ad-confirm"><span class="ring"><i class="bi bi-trash3" aria-hidden="true"></i></span>
+        <h2 id="deleteTitle">Delete this destination?</h2>
+        <p class="mb-1">You are about to delete <strong id="deleteName"></strong>.</p>
+        <p class="small text-secondary mb-3">It disappears from the public website right away. Its photo is kept in a private folder on the server. This cannot be undone from the admin console.</p></div>
+      <div id="deleteError" class="alert alert-danger small d-none" role="alert"></div>
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it</button>
+        <button type="button" class="btn btn-danger" id="confirmDelete"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Yes, delete</button>
+      </div>
+    </div>
+  </div></div>
+</div>
+
+<script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../js/theme.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
+  <script src="../js/dest-form.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/destinations.js"></script>
+</body>
+</html>
