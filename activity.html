@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../js/theme-init.js"></script>
+  <title>Activity · KYR Web Tourism Admin</title>
+  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../css/fonts.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body class="admin-body auth-pending" data-no-theme-fab>
+<div class="ad-shell">
+  <aside class="ad-side" id="adSide" aria-label="Admin navigation"></aside>
+  <div class="ad-scrim" id="adScrim"></div>
+  <div class="ad-main">
+    <header class="ad-top" id="adTop"></header>
+    <main class="ad-content" id="main">
+
+      <div class="ad-page-head">
+        <div>
+          <h1>Activity</h1>
+          <p>What visitors do with your destinations: opens, favourites, reviews and saved trip plans. Counts only, no review text, trip details or emails.</p>
+        </div>
+      </div>
+
+      <div id="actError" class="alert alert-danger d-none" role="alert"></div>
+      <div id="actNotes" class="alert alert-warning d-none" role="status"></div>
+
+      <div class="row g-3 mb-4" id="actStats"></div>
+
+      <div class="ad-card mb-4">
+        <div class="ad-card-head">Destination activity <small id="actDestNote"></small></div>
+        <div class="table-responsive">
+          <table class="table ad-table align-middle" id="actTable">
+            <caption class="ad-sr">Destination activity</caption>
+            <thead><tr><th scope="col">Destination</th><th scope="col" class="text-end">Opens</th><th scope="col" class="text-end">Favourites</th><th scope="col" class="text-end">Reviews</th><th scope="col" class="text-end">Avg rating</th><th scope="col" class="text-end">In trip plans</th></tr></thead>
+            <tbody><tr><td colspan="6" class="p-3"><span class="ad-skel" style="width:50%"></span></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ad-card">
+        <div class="ad-card-head">Recent activity <small id="actFeedNote"></small></div>
+        <ul class="ad-recent" id="actFeed"><li class="p-3"><span class="ad-skel" style="width:60%"></span></li></ul>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../js/theme.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/activity.js"></script>
+</body>
+</html>
