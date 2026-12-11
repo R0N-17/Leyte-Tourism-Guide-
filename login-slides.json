@@ -1,0 +1,37 @@
+[
+    {
+        "id": "l000000000002",
+        "builtin": 1,
+        "title": "Lake Danao",
+        "place": "Ormoc City",
+        "text": "A mountain lake wrapped in morning mist.",
+        "image": null
+    },
+    {
+        "title": "Kalanggaman Island",
+        "place": "Palompon",
+        "text": "A white sandbar in clear water. Best at sunset.",
+        "id": "l000000000001",
+        "builtin": 0,
+        "image": {
+            "file": "slide-6ad4f615ee3180.jpg",
+            "v": 1792341525
+        }
+    },
+    {
+        "id": "l000000000003",
+        "builtin": 2,
+        "title": "San Juanico Bridge",
+        "place": "Tacloban City",
+        "text": "Leyte meets Samar. Best at sunrise.",
+        "image": null
+    },
+    {
+        "id": "l000000000004",
+        "builtin": 3,
+        "title": "Cuatro Islas",
+        "place": "Inopacan",
+        "text": "Island silhouettes at sunset.",
+        "image": null
+    }
+]
