@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+
+  <link rel="icon" type="image/png" href="images/favicon.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/fonts.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/dashboard.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+  <script src="js/theme-init.js"></script>
+</head>
+<body class="dash-body auth-pending">
+
+<!-- Top bar: SCRUM-8 (profile), SCRUM-9 (preferences), SCRUM-7 (logout) live in this menu -->
+<nav class="navbar dash-nav sticky-top">
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="d-flex align-items-center gap-2 nav-left">
+    <button type="button" class="dash-menu-btn d-lg-none" id="sidebarToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="dashSidebar"><i class="bi bi-list"></i></button>
+    <a href="dashboard.html" class="brand dash-brand">
+      <span class="brand-mark"><img src="images/logo-compass.svg" alt="" width="26" height="26"></span> <span class="d-none d-sm-inline">Leyte Tourism Guide</span>
+    </a>
+    </div>
+
+    <!-- Center: Dashboard / Destinations / History Log (below lg this becomes the drop-down opened by the menu button) -->
+    <nav class="dash-sidebar dash-topnav" id="dashSidebar" aria-label="Dashboard sections">
+      <a href="#dashboard" class="dash-sidebar-link active" data-view="dashboard"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+      <a href="#browse" class="dash-sidebar-link" data-view="browse"><i class="bi bi-compass"></i><span>Destinations</span></a>
+      <a href="#planner" class="dash-sidebar-link" data-view="planner"><i class="bi bi-signpost-split"></i><span>Trip Planner</span></a>
+      <a href="#trips" class="dash-sidebar-link" data-view="trips"><i class="bi bi-journal-check"></i><span>Trip Plans</span></a>
+      <a href="#history" class="dash-sidebar-link" data-view="history"><i class="bi bi-clock-history"></i><span>History Log</span></a>
+    </nav>
+
+    <div class="d-flex align-items-center nav-right">
+    <!-- Search destinations (replaces the old All Tourist Spots page) -->
+    <div class="nav-search">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="search" id="spotSearch" class="form-control" placeholder="Search destinations…" aria-label="Search destinations" autocomplete="off">
+      </div>
+      <div class="nav-search-results d-none" id="searchResults" role="listbox"></div>
+    </div>
+    <!-- Appearance: one round button (shows the current theme). Hover or tap it and Light Mode / Dark Mode drop down. -->
+    <div class="theme-fab theme-fab-inline">
+      <button type="button" class="theme-fab-toggle" aria-haspopup="true" aria-label="Color theme" title="Color theme"><i class="bi bi-sun"></i></button>
+      <div class="theme-fab-menu" role="group" aria-label="Color theme">
+        <button type="button" class="theme-fab-item" data-theme-mode="light"><i class="bi bi-sun"></i>Light Mode</button>
+        <button type="button" class="theme-fab-item" data-theme-mode="dark"><i class="bi bi-moon-stars"></i>Dark Mode</button>
+      </div>
+    </div>
+
+    <div class="dropdown">
+      <button class="btn dash-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="avatar-circle" id="navAvatar">RS</span>
+        <span class="d-none d-sm-inline" id="navName">Ronnel Salceda</span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+        <li><h6 class="dropdown-header">Signed in as <span id="navEmail">you@example.com</span></h6></li>
+        <li><button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#profileModal"><i class="bi bi-person me-2"></i>Manage profile</button></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item text-danger" type="button" data-bs-toggle="modal" data-bs-target="#logoutModal"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></li>
+      </ul>
+    </div>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-shell">
+  <div class="dash-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="dash-content">
+  <main class="container-fluid px-3 px-lg-4 py-4 py-lg-5">
+
+    <!-- ===== Dashboard ===== -->
+    <section class="dash-view" id="view-dashboard">
+
+      <!-- Welcome -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 dash-hero">
+        <div>
+          <p class="text-secondary mb-1 d-flex flex-wrap align-items-center gap-2">
+            <span id="liveDateTime">&nbsp;</span>
+            <span class="weather-badge" id="liveWeather"><i class="bi bi-cloud me-1"></i>Loading weather…</span>
+          </p>
+          <h1 class="h2 fw-bold mb-0">Welcome<span id="welcomeBack"> back</span>, <span id="welcomeName"></span></h1>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#prefsModal">
+            <i class="bi bi-sliders me-1"></i> Preferences
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick access -->
+      <div class="row g-3 mb-5">
+        <div class="col-6 col-lg-3">
+          <a href="#browse" class="quick-card" data-view="browse">
+            <i class="bi bi-compass"></i><span>Browse destinations</span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="#planner/route" class="quick-card" data-view="planner/route">
+            <i class="bi bi-signpost-split"></i><span>Plan a route</span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="#" class="quick-card" data-bs-toggle="modal" data-bs-target="#weatherModal">
+            <i class="bi bi-cloud-sun"></i><span>Check weather</span>
+          </a>
+        </div>
+        <div class="col-6 col-lg-3">
+          <a href="#planner/trip" class="quick-card" data-view="planner/trip">
+            <i class="bi bi-calendar2-check"></i><span>Day trip planner</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Recommended for you (from saved preferences) -->
+      <section class="mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h4 fw-bold mb-0">Recommended for you</h2>
+          <button class="btn btn-link btn-sm text-decoration-none" type="button" data-bs-toggle="modal" data-bs-target="#prefsModal">Not quite right? Adjust preferences</button>
+        </div>
+        <p class="small text-secondary mb-3" id="recNote" aria-live="polite"></p>
+        <div class="row g-3" id="recommended"></div>
+      </section>
+
+    </section>
+
+    <!-- ===== Browse destinations (SCRUM-12 directory + SCRUM-13 category filter) ===== -->
+    <section class="dash-view d-none" id="view-browse">
+      <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+          <h2 class="h4 fw-bold mb-1">Browse destinations</h2>
+          <p class="text-secondary small mb-0" id="browseCount" aria-live="polite">Loading destinations…</p>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="browseReset"><i class="bi bi-x-circle me-1"></i>Show all destinations</button>
+      </div>
+      <div class="browse-filters mb-4" id="browseFilters" role="group" aria-label="Filter destinations by category"></div>
+      <div class="row g-3" id="browseGrid"></div>
+    </section>
+
+    <!-- ===== Trip planner: SCRUM-17 point-to-point route, SCRUM-18 weather advisory, SCRUM-19 automatic one-day trip ===== -->
+    <section class="dash-view d-none" id="view-planner">
+      <div class="mb-3">
+        <h2 class="h4 fw-bold mb-1">Trip planner</h2>
+        <p class="text-secondary small mb-0">Plan how to get to a destination, or let us build a one-day trip. Distances and times are estimates; Google Maps gives the real route.</p>
+      </div>
+      <div class="nav nav-pills planner-tabs mb-4" role="tablist" aria-label="Planner">
+        <button type="button" class="nav-link active" data-ptab="route" role="tab" aria-selected="true"><i class="bi bi-signpost-split me-2"></i>Point to point</button>
+        <button type="button" class="nav-link" data-ptab="trip" role="tab" aria-selected="false"><i class="bi bi-calendar2-check me-2"></i>One-day trip</button>
+      </div>
+
+      <div id="ptab-route">
+        <form class="plan-form" id="routeForm" novalidate>
+          <div class="row g-3 align-items-end">
+            <div class="col-md"><label class="form-label fw-semibold" for="routeFrom">From</label><select class="form-select" id="routeFrom"></select></div>
+            <div class="col-12 col-md-auto text-center"><button type="button" class="btn btn-outline-secondary" id="routeSwap" title="Swap From and To" aria-label="Swap From and To"><i class="bi bi-arrow-down-up d-md-none"></i><i class="bi bi-arrow-left-right d-none d-md-inline"></i><span class="d-md-none ms-2">Swap</span></button></div>
+            <div class="col-md"><label class="form-label fw-semibold" for="routeTo">To</label><select class="form-select" id="routeTo"></select></div>
+            <div class="col-md-auto"><button type="submit" class="btn btn-primary w-100" id="routeGo"><i class="bi bi-signpost-split me-1"></i>Plan route</button></div>
+          </div>
+        </form>
+        <div class="mt-4" id="routeResult" aria-live="polite"></div>
+      </div>
+
+      <div id="ptab-trip" class="d-none">
+        <form class="plan-form" id="tripForm" novalidate>
+          <div class="row g-3">
+            <div class="col-md-6 col-lg-3"><label class="form-label fw-semibold" for="tripStart">Start and finish at</label><select class="form-select" id="tripStart"></select></div>
+            <div class="col-6 col-lg-2"><label class="form-label fw-semibold" for="tripStartTime">Leave at</label><input type="time" class="form-control" id="tripStartTime" value="08:00"></div>
+            <div class="col-6 col-lg-2"><label class="form-label fw-semibold" for="tripEndTime">Back by</label><input type="time" class="form-control" id="tripEndTime" value="18:00"></div>
+            <div class="col-md-6 col-lg-2"><label class="form-label fw-semibold" for="tripDate">Day</label><input type="date" class="form-control" id="tripDate"></div>
+            <div class="col-md-6 col-lg-3"><label class="form-label fw-semibold" for="tripBudget">Entrance fee per place</label><select class="form-select" id="tripBudget"></select></div>
+            <div class="col-12">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2"><span class="form-label fw-semibold mb-0">Interests <span class="text-secondary fw-normal small">(none chosen = anything)</span></span>
+                <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" id="tripPrefs"><i class="bi bi-sliders me-1"></i>Use my saved preferences</button></div>
+              <div class="browse-filters" id="tripCats" role="group" aria-label="Interests"></div>
+            </div>
+            <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-3">
+              <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="tripLunch" checked><label class="form-check-label" for="tripLunch">Include a lunch break</label></div>
+              <button type="submit" class="btn btn-primary" id="tripGo"><i class="bi bi-magic me-1"></i>Plan my day</button>
+            </div>
+          </div>
+        </form>
+        <div class="mt-4" id="tripResult" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ===== My Trip Plans: the saved plans of the signed-in visitor ===== -->
+    <section class="dash-view d-none" id="view-trips">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+        <div>
+          <h2 class="h4 fw-bold mb-1">My trip plans</h2>
+          <p class="text-secondary small mb-0">Routes and one-day trips you saved. A saved plan is a record of what you planned, not a booking.</p>
+        </div>
+        <a href="#planner/trip" class="btn btn-primary" data-view="planner/trip"><i class="bi bi-plus-lg me-1"></i>Plan a trip</a>
+      </div>
+      <div id="tripsList" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== One saved plan, as a printable itinerary receipt ===== -->
+    <section class="dash-view d-none" id="view-trip">
+      <div class="receipt-toolbar no-print mb-3">
+        <a href="#trips" class="btn btn-outline-secondary btn-sm" data-view="trips"><i class="bi bi-arrow-left me-1"></i>My trip plans</a>
+        <div class="d-flex flex-wrap gap-2" id="receiptActions"></div>
+      </div>
+      <div id="receiptBody" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== History log ===== -->
+    <section class="dash-view d-none" id="view-history">
+      <div class="row g-4">
+        <!-- Recently viewed -->
+        <div class="col-lg-6 d-flex flex-column history-col">
+          <div class="d-flex justify-content-between align-items-center mb-3 history-head">
+            <div>
+              <h2 class="h5 fw-bold mb-1">History log</h2>
+              <p class="text-secondary small mb-0">Places you've recently viewed.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="clearRecentBtn" data-bs-toggle="modal" data-bs-target="#clearRecentModal">
+              <i class="bi bi-trash3 me-1"></i>Clear history
+            </button>
+          </div>
+          <div class="list-group" id="recentList"></div>
+        </div>
+
+        <!-- Favorites -->
+        <div class="col-lg-6 d-flex flex-column history-col">
+          <div class="d-flex justify-content-between align-items-center mb-3 history-head">
+            <div>
+              <h2 class="h5 fw-bold mb-1">Your favorites</h2>
+              <p class="text-secondary small mb-0">Places you've saved with the heart.</p>
+            </div>
+          </div>
+          <div class="list-group" id="favList"></div>
+        </div>
+      </div>
+
+      <!-- Sprint 3: trip history. Completed trips (with Leave a Review) and trips not completed yet. Filled by js/trip-history.js -->
+      <div class="row g-4 mt-1">
+        <div class="col-12" id="tripHistoryPanel">
+          <div class="mb-3 history-head">
+            <h2 class="h5 fw-bold mb-1">Trip history</h2>
+            <p class="text-secondary small mb-0">Trips you marked as completed. You can review a place once a completed trip includes it.</p>
+          </div>
+          <div id="tripHistoryBody" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+</div>
+
+<!-- ===== Trip plan editor: used to REVIEW and SAVE a new plan (from the route or day-trip planner), and to EDIT a saved one ===== -->
+<div class="modal fade" id="tripEditorModal" tabindex="-1" aria-labelledby="teHeading" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="modal-title h5 fw-bold" id="teHeading">Save trip plan</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger d-none py-2 small" id="teError" role="alert"></div>
+        <form id="teForm" novalidate>
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label fw-semibold" for="teName">Trip title</label><input type="text" class="form-control" id="teName" maxlength="80" autocomplete="off"></div>
+            <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="teDate">Travel date</label><input type="date" class="form-control" id="teDate"></div>
+            <div class="col-6 col-md-4"><label class="form-label fw-semibold" for="teDep">Departure time</label><input type="time" class="form-control" id="teDep"></div>
+            <div class="col-md-4"><label class="form-label fw-semibold" for="teMode">Travel mode</label><input type="text" class="form-control" id="teMode" value="Driving (estimated)" disabled></div>
+            <div class="col-12 small"><i class="bi bi-house-door me-1"></i>Starting point: <strong id="teStart"></strong></div>
+            <div class="col-12">
+              <div class="fw-semibold mb-2">Itinerary</div>
+              <div id="teStops"></div>
+              <div class="row g-2 mt-1 align-items-center">
+                <div class="col"><label class="visually-hidden" for="teAddSel">Add a destination</label><select class="form-select" id="teAddSel"></select></div>
+                <div class="col-auto"><button type="button" class="btn btn-outline-primary" id="teAdd"><i class="bi bi-plus-lg me-1"></i>Add stop</button></div>
+              </div>
+              <div class="form-check mt-3"><input class="form-check-input" type="checkbox" id="teLunch" checked><label class="form-check-label" for="teLunch">Include a lunch break</label></div>
+            </div>
+            <div class="col-12" id="teSummary" aria-live="polite"></div>
+            <div class="col-12 d-none" id="teStatusRow"><label class="form-label fw-semibold" for="teStatus">Status</label>
+              <select class="form-select" id="teStatus"><option value="planned">Planned</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select>
+              <div class="form-text">You set this yourself. Saving a plan does not book anything, and nothing here checks that you travelled.</div></div>
+            <div class="col-12"><label class="form-label fw-semibold" for="teNotes">Notes <span class="text-secondary fw-normal">(optional)</span></label><textarea class="form-control" id="teNotes" rows="3" maxlength="1000" placeholder="Who is coming, what to bring, reminders…"></textarea></div>
+            <div class="col-12 d-none" id="teWxRow"><div class="form-check"><input class="form-check-input" type="checkbox" id="teWx"><label class="form-check-label" for="teWx">Replace the saved weather snapshot with the conditions right now</label></div></div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="teSave"><i class="bi bi-journal-check me-1"></i><span>Save trip plan</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sprint 3: review a destination from a completed trip ===== -->
+<div class="modal fade" id="tripReviewModal" tabindex="-1" aria-labelledby="trvHeading" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0">
+        <h2 class="modal-title h5 fw-bold" id="trvHeading">Leave a review</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="trvForm" novalidate>
+        <div class="modal-body">
+          <div class="trv-dest"><i class="bi bi-geo-alt-fill"></i><div><div class="small text-secondary">You are reviewing</div><div class="fw-bold" id="trvName"></div><div class="small text-secondary" id="trvTown"></div></div></div>
+          <div class="alert alert-danger d-none py-2 small" id="trvError" role="alert"></div>
+          <div class="rv-pickrow"><div class="rv-picks" id="trvStars" role="radiogroup" aria-label="Your rating"></div><span class="rv-picklabel th-label" id="trvLabel">Choose a rating</span></div>
+          <label class="form-label fw-semibold" for="trvComment">Your review</label>
+          <textarea class="form-control" id="trvComment" rows="4" maxlength="1000" placeholder="What did you enjoy? Any tips for other visitors?"></textarea>
+          <div class="small text-secondary text-end mt-1" id="trvCount">0 / 1000</div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="trvSubmit">Submit review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="tripDeleteModal" tabindex="-1" aria-labelledby="tdHeading" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0 pb-0"><h2 class="modal-title h5 fw-bold" id="tdHeading">Delete this trip plan?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body"><p class="mb-2">“<strong id="tdName"></strong>” will be permanently removed from your account.</p><p class="text-secondary small mb-2 d-none" id="tdNote">This trip is completed. Deleting the plan also removes it from your History Log, and you will no longer be able to review its places from it (reviews you already posted stay).</p><p class="text-secondary small mb-0">This can't be undone.</p><div class="alert alert-danger d-none py-2 small mt-3" id="tdError" role="alert"></div></div>
+      <div class="modal-footer border-0"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep it</button><button type="button" class="btn btn-danger" id="tdConfirm">Delete plan</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCRUM-8: Manage User Profile ===== -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-labelledby="profileModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0">
+        <h2 class="modal-title h5 fw-bold" id="profileModalLabel">Manage your profile</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="profileAlert" class="alert alert-success d-none py-2 small"></div>
+        <form id="profileForm" novalidate>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label for="pfFirstName" class="form-label">First name</label>
+              <input type="text" class="form-control" id="pfFirstName" required>
+              <div class="invalid-feedback">Enter your first name.</div>
+            </div>
+            <div class="col-sm-6">
+              <label for="pfLastName" class="form-label">Last name</label>
+              <input type="text" class="form-control" id="pfLastName" required>
+              <div class="invalid-feedback">Enter your last name.</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="pfEmail" class="form-label">Email address</label>
+            <input type="email" class="form-control" id="pfEmail" required>
+            <div class="invalid-feedback">Enter a valid email address.</div>
+          </div>
+          <hr class="my-4">
+          <p class="fw-semibold small text-secondary mb-2">Change password</p>
+          <div class="mb-3">
+            <label for="pfCurrentPw" class="form-label">Current password</label>
+            <div class="input-group">
+              <input type="password" class="form-control" id="pfCurrentPw" autocomplete="current-password" placeholder="Leave blank to keep your current password">
+              <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="pfCurrentPw" aria-label="Show password"><i class="bi bi-eye"></i></button>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="pfNewPw" class="form-label">New password</label>
+              <div class="input-group has-validation">
+                <input type="password" class="form-control" id="pfNewPw" autocomplete="new-password" minlength="8">
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="pfNewPw" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                <div class="invalid-feedback">Use at least 8 characters.</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label for="pfConfirmPw" class="form-label">Confirm new password</label>
+              <div class="input-group has-validation">
+                <input type="password" class="form-control" id="pfConfirmPw" autocomplete="new-password">
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="pfConfirmPw" aria-label="Show password"><i class="bi bi-eye"></i></button>
+                <div class="invalid-feedback">Passwords don't match.</div>
+              </div>
+            </div>
+          </div>
+          <hr class="my-4">
+          <p class="fw-semibold small mb-2 text-danger">Danger zone</p>
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 danger-zone p-3">
+            <div>
+              <p class="fw-semibold mb-0">Delete your account</p>
+              <p class="small text-secondary mb-0">This removes your profile, favorites, and history. It can't be undone.</p>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteAccountModal" data-bs-dismiss="modal">Delete account</button>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="profileForm" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm before clearing the recently viewed history -->
+<div class="modal fade" id="clearRecentModal" tabindex="-1" aria-labelledby="clearRecentModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-body p-4 text-center">
+        <i class="bi bi-clock-history display-5 text-danger"></i>
+        <h2 class="h5 fw-bold mt-3" id="clearRecentModalLabel">Clear your viewing history?</h2>
+        <p class="text-secondary mb-3">This removes every place from Recently viewed on your account. Your favorites aren't affected.</p>
+        <div id="clearRecentError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep history</button>
+          <button type="button" class="btn btn-danger" id="confirmClearRecent"><i class="bi bi-trash3 me-1"></i>Clear history</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCRUM-8: confirm before deleting the account -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-body p-4 text-center">
+        <i class="bi bi-exclamation-triangle display-5 text-danger"></i>
+        <h2 class="h5 fw-bold mt-3" id="deleteAccountModalLabel">Delete your account?</h2>
+        <p class="text-secondary mb-4">This permanently removes your profile, favorites, and history. This can't be undone.</p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Keep my account</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteAccount">
+            <i class="bi bi-trash3 me-1"></i>Delete permanently
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCRUM-9: Save User Preferences ===== -->
+<div class="modal fade" id="prefsModal" tabindex="-1" aria-labelledby="prefsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0">
+        <h2 class="modal-title h5 fw-bold" id="prefsModalLabel">Your travel preferences</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div id="prefsAlert" class="alert alert-success d-none py-2 small"></div>
+
+        <p class="fw-semibold mb-2">What kind of places do you like?</p>
+        <div class="row g-3 mb-4" id="dashCatOpts"></div>
+
+        <p class="fw-semibold mb-2">Where do you want to be?</p>
+        <div class="row g-3 mb-4" id="dashAreaOpts"></div>
+
+        <p class="fw-semibold mb-2">What's your budget?</p>
+        <div class="row g-3 mb-4" id="dashBudgetOpts"></div>
+
+        <p class="fw-semibold mb-2">How long is your trip?</p>
+        <div class="row g-3" id="dashTripOpts"></div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="savePrefsBtn">Save preferences</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCRUM-7: User Logout ===== -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-body p-4 text-center">
+        <i class="bi bi-box-arrow-right display-5 text-secondary"></i>
+        <h2 class="h5 fw-bold mt-3" id="logoutModalLabel">Log out of your account?</h2>
+        <p class="text-secondary mb-4">You'll need to sign in again to see your favorites and saved routes.</p>
+        <div class="d-flex justify-content-center align-items-center gap-2 pt-1">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Stay signed in</button>
+          <a href="login.html" class="btn btn-primary" id="confirmLogout">Log out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Weather across all tourist spots (live from OpenWeather) -->
+<div class="modal fade" id="weatherModal" tabindex="-1" aria-labelledby="weatherModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 rounded-4">
+      <div class="modal-header border-0">
+        <h2 class="modal-title h5 fw-bold" id="weatherModalLabel"><i class="bi bi-cloud-sun me-2"></i>Weather at every spot</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="list-group" id="weatherList"></div>
+      </div>
+      <div class="modal-footer border-0 justify-content-between">
+        <span class="wx-src" id="weatherNote"></span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="refreshWeatherBtn"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Destination Details popup: opens for any card/row with data-place.
+     One scroll area (.dm-scroll) holds the photo + title header and the details, so the header scrolls away naturally.
+     The footer buttons (including Close) stay put. -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="dmName" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl dm-dialog">
+    <div class="modal-content border-0 rounded-4 overflow-hidden">
+      <div class="dm-scroll">
+        <div class="dm-hero">
+          <div id="dmThumbWrap" class="dm-thumb"></div>
+          <div id="dmFavWrap"></div>
+          <div class="dm-head">
+            <div class="d-flex flex-wrap gap-1 mb-2" id="dmCats"></div>
+            <h2 class="dm-title" id="dmName">&nbsp;</h2>
+            <p class="dm-town" id="dmTown"></p>
+          </div>
+        </div>
+        <div class="dm-body">
+          <div class="dm-col">
+            <p class="mb-2 fw-medium" id="dmBlurb"></p>
+            <p class="mb-3 text-secondary" id="dmAbout"></p>
+
+            <h3 class="dm-h" id="dmHighlightsHead">Highlights</h3>
+            <ul class="dm-highlights mb-3" id="dmHighlights"></ul>
+
+            <div class="dm-tip d-flex gap-2" id="dmTipBox"><i class="bi bi-lightbulb"></i><span id="dmTip"></span></div>
+          </div>
+          <div class="dm-col">
+            <div class="dm-weather d-flex gap-3 mb-3" id="dmWeather" aria-live="polite">
+              <i class="bi" id="dmWeatherIcon"></i>
+              <div class="min-w-0">
+                <div class="d-flex align-items-baseline flex-wrap gap-x-2"><span class="fw-bold" id="dmWeatherTemp"></span><span id="dmWeatherCond"></span></div>
+                <div id="dmWeatherMeta"></div>
+                <div id="dmWeatherTip"></div>
+                <div class="wx-src" id="dmWeatherSrc"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2 d-none" id="dmWeatherRetry"><i class="bi bi-arrow-clockwise me-1"></i>Try again</button>
+              </div>
+            </div>
+
+            <div class="adv-box d-none mb-3" id="dmAdvisory" aria-live="polite"></div>
+
+            <div class="dm-card" id="dmFactsCard">
+              <h3 class="dm-h" id="dmFactsHead">Quick details</h3>
+              <dl class="dm-facts mb-0" id="dmFacts">
+                <dt>Entrance fee</dt><dd id="dmFee"></dd>
+                <dt>Operating hours</dt><dd id="dmHours"></dd>
+                <dt>Setting</dt><dd id="dmArea"></dd>
+                <dt>Best time of day</dt><dd id="dmTimes"></dd>
+                <dt>Typical visit length</dt><dd id="dmStay"></dd>
+                <dt class="dm-long">Best time to visit</dt><dd class="dm-long" id="dmBest"></dd>
+                <dt class="dm-long">Getting there</dt><dd class="dm-long" id="dmGetThere"></dd>
+                <dt class="dm-long">Facilities</dt><dd class="dm-long"><ul class="ps-3 mb-0" id="dmFacilities"></ul></dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <section class="dm-reviews" id="dmReviews" aria-label="Ratings and reviews"></section>
+      </div>
+      <div class="modal-footer dm-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="dmPlanRoute"><i class="bi bi-signpost-split me-1"></i>Plan a route here</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="js/theme.js"></script>
+<!-- Success notification (pops after a password / preferences update) -->
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/common.js"></script>
+<script src="js/data.js"></script>
+<script src="js/favourites.js"></script>
+<script src="js/planner.js"></script>
+<script src="js/weather.js"></script>
+<script src="js/reviews.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/planner-ui.js"></script>
+<script src="js/trips.js"></script>
+<script src="js/trip-history.js"></script>
+<script src="js/guide-bot.js" defer></script>
+</body>
+</html>
