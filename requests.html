@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../js/theme-init.js"></script>
+  <title>Business requests · KYR Web Tourism Admin</title>
+  <link href="../vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="../vendor/leaflet/leaflet.css" rel="stylesheet">
+  <link href="../css/fonts.css" rel="stylesheet">
+  <link href="css/admin.css" rel="stylesheet">
+</head>
+<body class="admin-body auth-pending" data-no-theme-fab>
+<div class="ad-shell">
+  <aside class="ad-side" id="adSide" aria-label="Admin navigation"></aside>
+  <div class="ad-scrim" id="adScrim"></div>
+  <div class="ad-main">
+    <header class="ad-top" id="adTop"></header>
+    <main class="ad-content" id="main">
+      <div class="ad-page-head">
+        <div>
+          <h1>Business requests</h1>
+          <p>Destinations proposed by business owners from the public request form. They stay here, hidden from the public website, until you approve them. Approving adds the destination exactly like <strong>Add destination</strong>.</p>
+        </div>
+      </div>
+
+      <div class="ad-card ad-toolbar">
+        <div class="row g-2 align-items-center">
+          <div class="col-12 col-lg-4">
+            <div class="ad-search"><i class="bi bi-search" aria-hidden="true"></i>
+              <input type="search" class="form-control" id="searchBox" placeholder="Search by name, town, owner or reference" aria-label="Search requests" autocomplete="off"></div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <select class="form-select" id="statusFilter" aria-label="Filter by status">
+              <option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All requests</option>
+            </select>
+          </div>
+          <div class="col-12 col-lg text-lg-end small text-secondary" id="countNote" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div id="listError" class="alert alert-danger d-none" role="alert"></div>
+
+      <div class="ad-card"><div class="table-responsive">
+        <table class="table ad-table ad-table-stack align-middle">
+          <thead><tr><th scope="col">Destination</th><th scope="col">Submitted by</th><th scope="col">Categories</th><th scope="col">Sent</th><th scope="col">Status</th><th scope="col" class="text-md-end">Actions</th></tr></thead>
+          <tbody id="rows"><tr><td colspan="6"><div class="d-flex align-items-center gap-3"><span class="ad-skel thumb"></span><span class="ad-skel" style="width:30%"></span></div></td></tr></tbody>
+        </table>
+      </div></div>
+    </main>
+  </div>
+</div>
+
+<!-- Review: the SAME form as Add destination (js/dest-form.js), filled with what the owner sent -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-labelledby="formTitle" aria-hidden="true" data-bs-backdrop="static">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+    <form id="destForm" novalidate>
+      <div class="modal-header"><div><h2 class="modal-title" id="formTitle">Review request</h2><p class="modal-desc" id="formDesc"></p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div id="formError" class="alert alert-danger d-none" role="alert"></div>
+        <div id="reqInfo" class="ad-card p-3 mb-4"></div>
+        <fieldset id="destSet" class="border-0 p-0 m-0"><div id="destFields"></div></fieldset>
+      </div>
+      <div class="modal-footer" id="reviewFoot">
+        <button type="button" class="btn btn-outline-secondary me-auto" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-outline-danger" id="rejectBtn"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Reject</button>
+        <button type="button" class="btn btn-outline-primary" id="correctBtn">Save corrections</button>
+        <button type="submit" class="btn btn-ad" id="approveBtn"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Approve and publish</button>
+      </div>
+    </form>
+  </div></div>
+</div>
+
+<!-- Reject -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body p-4">
+    <div class="ad-confirm"><span class="ring"><i class="bi bi-x-circle" aria-hidden="true"></i></span>
+      <h2 id="rejectTitle">Reject this request?</h2>
+      <p class="mb-2">Nothing is added to the public website. The request is kept in the list as rejected.</p></div>
+    <div id="rejectError" class="alert alert-danger small d-none" role="alert"></div>
+    <label class="form-label" for="rejectReason">Reason <span class="text-secondary small">(optional, for your records)</span></label>
+    <textarea class="form-control mb-3" id="rejectReason" rows="3" maxlength="500"></textarea>
+    <div class="d-flex gap-2 justify-content-end">
+      <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirmReject">Reject request</button>
+    </div>
+  </div></div></div>
+</div>
+
+<script src="../vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../js/theme.js"></script>
+<script src="../vendor/leaflet/leaflet.js"></script>
+  <script src="../js/dest-form.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/requests.js"></script>
+</body>
+</html>

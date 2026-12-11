@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/theme-init.js"></script>
+  <title>Request a destination listing · Leyte Tourism Guide</title>
+  <link rel="icon" type="image/png" href="images/favicon.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="vendor/leaflet/leaflet.css" rel="stylesheet">
+  <link href="css/fonts.css" rel="stylesheet">
+  <!-- Same look as the admin Add destination form on purpose: this page re-uses its stylesheet and its field definitions (js/dest-form.js). -->
+  <link href="admin/css/admin.css" rel="stylesheet">
+  <style>#destFields > section:last-child { border-bottom: 1px solid var(--ad-line); margin-bottom: 1.5rem; padding-bottom: 1.5rem; } .ad-top .ad-brand-name { white-space: nowrap; } .ad-top a.small { white-space: nowrap; }</style>
+</head>
+<body class="admin-body" data-no-theme-fab>
+  <header class="ad-top">
+    <a class="ad-brand p-0" href="login.html"><img src="images/logo-compass.svg" alt="" width="32" height="32"><span class="ad-brand-name">Leyte Tourism Guide<small>Business request</small></span></a>
+    <a class="ms-auto small fw-semibold me-3" href="request-status.html" style="color:var(--ad-accent-d)">Check request status</a><a class="small fw-semibold" href="login.html" style="color:var(--ad-accent-d)">Back to log in</a>
+    <button type="button" class="ad-theme-btn ms-2" style="margin-left:0" data-theme-toggle aria-label="Switch theme"><i class="bi" aria-hidden="true"></i></button>
+  </header>
+
+  <main class="container py-3 pb-5" id="main" style="max-width:62rem">
+    <div class="ad-page-head">
+      <div>
+        <h1>Request a destination listing</h1>
+        <p>Own or manage a place visitors should know about in Leyte? Fill in the same details our team uses for every destination. We review each request before anything is published.</p>
+      </div>
+    </div>
+
+    <div id="doneBox" class="ad-card p-4 d-none" role="status" tabindex="-1">
+      <div class="ad-confirm"><span class="ring" style="background:var(--ad-ok-soft);color:var(--ad-ok)"><i class="bi bi-check2-circle" aria-hidden="true"></i></span>
+        <h2 class="h4">Request sent for review</h2>
+        <p class="mb-1">Your reference number is <strong id="doneRef"></strong>. Keep it: with the email you used, it lets you <a href="request-status.html">check whether your request was accepted</a>.</p>
+        <p class="text-secondary small mb-3">Nothing is public yet. An administrator will check the details and may correct them before approving. Approved places then appear in the destination list, category filters and maps.</p>
+        <div class="d-flex flex-wrap gap-2 justify-content-center"><button type="button" class="btn btn-ad" id="againBtn">Send another request</button><a class="btn btn-outline-secondary" href="login.html">Back to log in</a></div></div>
+    </div>
+
+    <div class="ad-card" id="formCard">
+      <form id="destForm" novalidate class="p-3 p-md-4">
+        <p class="text-secondary small mb-3" id="formDesc">Fields marked with * are required.</p>
+        <div id="formError" class="alert alert-danger d-none" role="alert"></div>
+        <div id="loadError" class="alert alert-warning d-none" role="alert"></div>
+
+        <!-- The destination fields come from js/dest-form.js: the same definition as Admin > Destinations > Add destination. -->
+        <div id="destFields"></div>
+
+        <section class="ad-fsec" aria-labelledby="secOwner">
+          <div class="ad-fsec-head"><h3 id="secOwner">Your details</h3><p>So the team can reach you about this request. They are never shown on the public website.</p></div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label req" for="cName">Your name</label><input class="form-control" id="cName" maxlength="100" autocomplete="name" required><div class="invalid-feedback">Enter your name.</div></div>
+            <div class="col-md-6"><label class="form-label req" for="cEmail">Email</label><input class="form-control" type="email" id="cEmail" maxlength="150" autocomplete="email" required><div class="invalid-feedback">Enter a valid email address.</div></div>
+            <div class="col-md-6"><label class="form-label" for="cPhone">Phone</label><input class="form-control" type="tel" id="cPhone" maxlength="30" autocomplete="tel" placeholder="Optional"></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="cConfirm" required><label class="form-check-label req" for="cConfirm">I own this business or place, or I am allowed to submit it on its owner's behalf.</label><div class="invalid-feedback">Please confirm this.</div></div></div>
+            <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="cWebsite">Leave this empty</label><input id="cWebsite" tabindex="-1" autocomplete="off"></div>
+          </div>
+        </section>
+
+        <div class="d-flex flex-wrap gap-2 justify-content-end border-top pt-3 mt-3" style="border-color:var(--ad-line)!important">
+          <button type="submit" class="btn btn-ad" id="saveBtn">Send request</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/dest-form.js"></script>
+  <script src="js/business-request.js"></script>
+  <script src="js/guide-bot.js" defer></script>
+</body>
+</html>

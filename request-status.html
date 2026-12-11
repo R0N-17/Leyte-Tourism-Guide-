@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check request status · Leyte Tourism Guide</title>
+  <link rel="icon" type="image/png" href="images/favicon.svg">
+  <link href="vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/fonts.css" rel="stylesheet">
+  <link href="admin/css/admin.css" rel="stylesheet">
+</head>
+<body class="admin-body" data-no-theme-fab>
+  <header class="ad-top">
+    <a class="ad-brand p-0" href="login.html"><img src="images/logo-compass.svg" alt="" width="32" height="32"><span class="ad-brand-name">Leyte Tourism Guide<small>Request status</small></span></a>
+    <a class="ms-auto small fw-semibold" href="business-request.html" style="color:var(--ad-accent-d)">New request</a>
+  </header>
+  <main class="container py-4" id="main" style="max-width:34rem">
+    <div class="ad-page-head"><div><h1>Check request status</h1><p>Enter the reference number you received and the email address you used on the request.</p></div></div>
+    <div class="ad-card p-3 p-md-4">
+      <form id="stForm" novalidate>
+        <div class="mb-3"><label class="form-label req" for="stRef">Reference number</label><input class="form-control text-uppercase" id="stRef" maxlength="21" autocomplete="off" placeholder="BDR-20261104-A1B2C3" required></div>
+        <div class="mb-3"><label class="form-label req" for="stEmail">Email address</label><input class="form-control" id="stEmail" type="email" maxlength="120" autocomplete="email" required></div>
+        <div class="alert alert-danger py-2 d-none" id="stError" role="alert"></div>
+        <button class="btn btn-ad" id="stBtn" type="submit">Check status</button>
+      </form>
+      <div id="stResult" class="mt-4 d-none" role="status" tabindex="-1"></div>
+    </div>
+  </main>
+  <script src="js/request-status.js"></script>
+  <script src="js/guide-bot.js" defer></script>
+</body>
+</html>
